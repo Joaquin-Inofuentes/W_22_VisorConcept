@@ -699,6 +699,33 @@ body {
     max-height: calc(100vh - 100px);
     margin-bottom: 0;
   }
+  /* Pedidos 7e4466c9 y 194da3a3: en celular los controles flotantes van mas
+     chicos y pegados al borde derecho, y la opacidad + la navegacion de
+     planos comparten UN solo renglon abajo (antes eran dos pisos). */
+  .dropdown-menu { bottom: 56px; }
+  .floating-tools {
+    right: calc(6px + env(safe-area-inset-right));
+    bottom: calc(54px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .btn-tool { width: 32px; height: 32px; }
+  .btn-tool svg { width: 16px; height: 16px; }
+  .plano-nav-bar {
+    left: auto;
+    right: calc(6px + env(safe-area-inset-right));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    transform: none;
+    padding: 2px;
+  }
+  .plano-nav-btn { width: 32px; height: 32px; }
+  .opacidad-bar {
+    left: calc(6px + env(safe-area-inset-left));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    padding: 0 10px;
+    height: 38px;
+    box-sizing: border-box;
+  }
+  .opacidad-slider { width: 100px; }
 }
 
 /* Aviso de refinado por zoom. Va arriba a la izquierda y no abajo como la
