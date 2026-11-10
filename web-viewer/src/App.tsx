@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, LazyMotion, domAnimation, m } from 'motion/react';
+import { AnimatePresence, LazyMotion, m } from 'motion/react';
 import { Gallery } from './Gallery/Gallery';
 import { NamePrompt } from './Gallery/NamePrompt';
 import { logCerrar } from './Gallery/analytics';
@@ -40,6 +40,9 @@ const ConceptViewer = lazy(() =>
 export type FileSourceRef =
   | { kind: 'remote'; fileId: string; name: string; originRect: DOMRect | null; ruta: string[] }
   | { kind: 'local'; file: File; name: string; originRect: DOMRect | null; ruta: string[] };
+
+// Las features de animacion bajan en un chunk aparte despues del primer render.
+const cargarFeatures = () => import('./motionFeatures').then((m) => m.default);
 
 const EASE_IOS: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -261,7 +264,7 @@ function App() {
     // TODAS las features de animacion (drag, layout, gestos, scroll) aunque
     // aca solo se usen fades y springs simples. Con domAnimation el bundle
     // baja ~20 KB gzip, que en 3G es tiempo de arranque real.
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={cargarFeatures} strict>
       {/* Antes iba <PortalVolver /> aca: pintaba un renglon propio "‹ Volver |
           Concept" cuando la app corria embebida en el iframe del Portal.
           Duplicaba la barra propia del Portal (Volver/titulo/"Ir a la pagina
