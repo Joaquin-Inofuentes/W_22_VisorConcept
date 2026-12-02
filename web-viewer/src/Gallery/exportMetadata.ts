@@ -1,4 +1,5 @@
 import { getUserName } from "./userIdentity";
+import { fechaHoraExportacion } from "../lib/fechaAR";
 
 export interface ExportMetadata {
   userName: string;
@@ -21,8 +22,7 @@ export interface ExportMetadata {
  */
 export async function gatherExportMetadata(): Promise<ExportMetadata> {
   const userName = getUserName() || "Invitado";
-  const now = new Date();
-  const fecha = now.toLocaleDateString("es-AR");
-  const hora = now.toLocaleTimeString("es-AR");
+  // Siempre hora de Buenos Aires, no la del dispositivo (ver ../lib/fechaAR.ts).
+  const { fecha, hora } = fechaHoraExportacion();
   return { userName, fecha, hora };
 }

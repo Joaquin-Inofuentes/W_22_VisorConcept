@@ -67,3 +67,7 @@ El 502 que se atribuía a los rangos era un **404 de Drive**: Concepts re-sube
 el dibujo, Drive le da un id NUEVO, y el id viejo queda muerto en
 `drive_folder_cache` (que la galería sirve sin vencimiento). El síntoma se ve
 hoy como `UNX-F7001` + `causa:'drive-404'` y se cura refrescando la carpeta.
+
+## Hora de Buenos Aires (regla del dueño, 2026-12-02)
+
+Todo lo que la persona ve va en **America/Argentina/Buenos_Aires (UTC-3 fijo, sin horario de verano)**, no en la zona del dispositivo. Helper único: `web-viewer/src/lib/fechaAR.ts` (`diaAR`, `inicioDelDiaAR`, `OPC_AR`, `formatearModificado`, `fechaHoraExportacion`). Cubre la fecha de cada tarjeta de la galería, el sello fecha/hora de las exportaciones (PDF/ZIP) y el «principio del día» con que `copiaAlDia` decide si la copia del nodo está al día. Las fechas de Drive **sin hora** (medianoche UTC) siguen leyéndose en UTC: son un día de calendario, pasarlas a Buenos Aires las correría un día. Test: `node --test web-viewer/src/lib/fechaAR.test.mjs` (con `TZ=UTC`, `Asia/Tokyo`, `America/Los_Angeles`).

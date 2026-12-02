@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { listDriveFolder, archivoVacioEnDrive, sabidoVacio, recordarVacio } from "./driveClient";
 import { conRespaldoDrive } from "./transporte";
+import { formatearModificado } from "../lib/fechaAR";
 import type { DriveFolderRef, DriveListing } from "./driveClient";
 import {
   fetchCachedThumbnails, upsertThumbnail, fetchAllFolderCache, upsertFolderCache, cacheDeCarpetaVencido,
@@ -142,22 +143,6 @@ function buscarEnArbol(arbol: Map<string, FolderCacheRow>, query: string): Resul
   return resultados;
 }
 
-function formatModified(modifiedAt: string | null, hasTime: boolean): string {
-  if (!modifiedAt) return "";
-  const d = new Date(modifiedAt);
-  // Las fechas sin hora se guardan como medianoche UTC (el dia exacto que
-  // informa Drive); leer los componentes en UTC evita que se corra un dia
-  // hacia atras para usuarios en UTC negativo. Los timestamps con hora real
-  // si son un instante concreto y deben mostrarse en la zona del usuario.
-  const day = String(hasTime ? d.getDate() : d.getUTCDate()).padStart(2, "0");
-  const month = String((hasTime ? d.getMonth() : d.getUTCMonth()) + 1).padStart(2, "0");
-  const datePart = `${day}/${month}`;
-  if (!hasTime) return datePart;
-  const hours = String(d.getHours()).padStart(2, "0");
-  const minutes = String(d.getMinutes()).padStart(2, "0");
-  return `${datePart} ${hours}:${minutes}hs`;
-}
-
 interface TarjetaArchivoProps {
   item: GalleryItem;
   idx: number;
@@ -249,7 +234,7 @@ const TarjetaArchivo = memo(function TarjetaArchivo({
       </div>
       <div className="gallery-name">{item.name}</div>
       {item.modifiedAt && (
-        <div className="gallery-date">{formatModified(item.modifiedAt, item.hasTime)}</div>
+        <div className="gallery-date">{formatearModificado(item.modifiedAt, item.hasTime)}</div>
       )}
       {item.status === "error" && <div className="gallery-card-error">{item.error}</div>}
     </div>

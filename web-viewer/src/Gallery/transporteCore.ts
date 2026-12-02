@@ -12,6 +12,8 @@
 // (ver transporteCore.test.mjs) y los fallos de cada eslabon se pueden
 // provocar uno por uno.
 
+import { inicioDelDiaAR } from "../lib/fechaAR.ts";
+
 export type Modo = "tunel" | "drive";
 
 export interface EstadoTransporte {
@@ -184,8 +186,8 @@ export function copiaAlDia(mtimeNodoMs: number, modifiedAtDrive: string | null |
   // coinciden: 10 min de tolerancia para no descartar copias buenas.
   const TOLERANCIA_MS = 10 * 60_000;
   if (hasTime === false) {
-    const d = new Date(drive);
-    const inicioDelDia = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    // Principio del dia (00:00 de Buenos Aires) de ese instante: no depende de la zona del dispositivo.
+    const inicioDelDia = inicioDelDiaAR(drive);
     return mtimeNodoMs >= inicioDelDia - TOLERANCIA_MS;
   }
   return mtimeNodoMs >= drive - TOLERANCIA_MS;
