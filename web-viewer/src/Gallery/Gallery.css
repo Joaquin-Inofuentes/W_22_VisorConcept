@@ -103,7 +103,7 @@
 .gallery-icon-btn::before {
   content: "";
   position: absolute;
-  inset: -7px;
+  top: -7px; right: -7px; bottom: -7px; left: -7px;
 }
 .gallery-icon-btn:hover:not(:disabled) {
   background: var(--bg-hover);
@@ -395,7 +395,7 @@
 }
 .gallery-thumb-overlay {
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   /* Antes blanco fijo: un flash blanco sobre la tarjeta en tema oscuro,
      justo mientras la miniatura se esta procesando. */
   background: var(--overlay-procesando);
@@ -498,7 +498,7 @@
 
 .gallery-modal-overlay {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
@@ -634,7 +634,7 @@
 .skeleton-line::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   transform: translateX(-100%);
   background: linear-gradient(100deg, transparent 30%, var(--skeleton-2) 50%, transparent 70%);
   animation: shimmer 1.3s ease-in-out infinite;
