@@ -10,6 +10,7 @@
 
 import { BBW_URL, BBW_TOKEN, THUMBNAIL_SIZE } from "../config";
 import type { DriveFolderRef, DriveFile } from "./driveClient";
+import { esOculto } from "./arbolVigente";
 import { cacheDeCarpetaVencido, TTL_CACHE_CARPETA_MS } from "./cacheFrescura";
 
 // Re-exportados para que el resto del codigo (Gallery.tsx) siga importando
@@ -160,7 +161,7 @@ export async function fetchAllFolderCache(): Promise<Map<string, FolderCacheRow>
       { headers: headers() },
       "leer cache de carpetas"
     );
-    (data || []).forEach((row) => map.set(row.folder_id, row));
+    (data || []).forEach((row) => map.set(row.folder_id, { ...row, files: row.files.filter((f) => !esOculto(f.name)) }));
     return map;
   })();
   try {

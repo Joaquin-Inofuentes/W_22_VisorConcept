@@ -29,6 +29,7 @@ import type { Reciente } from "./recientes";
 import { vaciarCache, invalidarSiCambio } from "./rasterCache";
 import { getBudgets } from "../device";
 import { fase } from "../lib/centinela";
+import { esOculto, soloAlcanzables, conAncestros } from "./arbolVigente";
 import "./Gallery.css";
 
 type ItemStatus = "queued" | "processing" | "ready" | "error";
@@ -66,6 +67,7 @@ interface ResultadoBusqueda {
   name: string;
   /** Ruta legible desde la raiz hasta la carpeta que contiene el archivo. */
   ruta: string[];
+  carpetaId: string;
 }
 
 interface GalleryProps {
@@ -123,11 +125,13 @@ function normalizar(s: string): string {
 function buscarEnArbol(arbol: Map<string, FolderCacheRow>, query: string): ResultadoBusqueda[] {
   const q = normalizar(query.trim());
   if (!q) return [];
+  arbol = soloAlcanzables(arbol, DRIVE_FOLDER_ID);
   const padre = new Map<string, string>();
   arbol.forEach((fila) => fila.subfolders.forEach((sub) => padre.set(sub.id, fila.folder_id)));
   const resultados: ResultadoBusqueda[] = [];
   for (const fila of arbol.values()) {
     for (const archivo of fila.files) {
+      if (esOculto(archivo.name) || sabidoVacio(archivo.id, archivo.modifiedAt)) continue;
       const nombre = cleanName(archivo.name);
       if (!normalizar(nombre).includes(q)) continue;
       const ruta: string[] = [];
@@ -136,7 +140,7 @@ function buscarEnArbol(arbol: Map<string, FolderCacheRow>, query: string): Resul
         ruta.unshift(arbol.get(actual)?.name || "");
         actual = padre.get(actual);
       }
-      resultados.push({ id: archivo.id, name: nombre, ruta });
+      resultados.push({ id: archivo.id, name: nombre, ruta, carpetaId: fila.folder_id });
       if (resultados.length >= LIMITE_RESULTADOS_BUSQUEDA) return resultados;
     }
   }
@@ -353,6 +357,36 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
   useEffect(() => {
     foldersRef.current = folders;
   }, [folders]);
+
+  // Un resultado puede salir de un listado viejo (dibujo borrado o re-subido): al buscar se vuelven a pedir a
+  // Drive las carpetas vencidas de los resultados (y las que las contienen) y se vuelve a pintar.
+  const [, setArbolRevalidado] = useState(0);
+  useEffect(() => {
+    const q = busqueda.trim();
+    if (!q) return;
+    let cancelado = false;
+    const id = window.setTimeout(async () => {
+      const arbol = folderTreeCacheRef.current;
+      const carpetas = conAncestros(arbol, buscarEnArbol(arbol, q).map((r) => r.carpetaId));
+      for (const carpetaId of carpetas) {
+        const fila = arbol.get(carpetaId);
+        if (cancelado) return;
+        if (!fila || !cacheDeCarpetaVencido(fila)) continue;
+        try {
+          const listado = await listDriveFolder(carpetaId);
+          arbol.set(carpetaId, { ...fila, subfolders: listado.folders, files: listado.files, updated_at: new Date().toISOString() });
+          void upsertFolderCache(carpetaId, fila.name, listado.folders, listado.files);
+          if (!cancelado) setArbolRevalidado((n) => n + 1);
+        } catch {
+          // Sin Drive se ofrece lo que hay cacheado, como hasta ahora.
+        }
+      }
+    }, 600);
+    return () => {
+      cancelado = true;
+      window.clearTimeout(id);
+    };
+  }, [busqueda]);
 
   // Se loguea la busqueda recien cuando la persona deja de tipear (no en
   // cada tecla): sin el debounce, buscar "iluminacion" son 12 eventos en vez
@@ -1206,7 +1240,7 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
 
               {items.length > 0 && (
                 <div className="gallery-grid">
-                  {items.map((item, idx) => (
+                  {items.filter((it) => !it.vacio).map((item, idx) => (
                     <TarjetaArchivo
                       key={item.id}
                       item={item}

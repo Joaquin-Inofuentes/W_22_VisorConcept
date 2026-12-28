@@ -1,4 +1,5 @@
 import { FUNCTIONS_URL, BBW_TOKEN } from "../config";
+import { esOculto } from "./arbolVigente";
 
 export interface DriveFolderRef {
   id: string;
@@ -56,7 +57,8 @@ export async function listDriveFolder(folderId: string): Promise<DriveListing> {
       if (!res.ok) throw new Error(`No se pudo listar la carpeta de Drive (${res.status})`);
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "Error listando la carpeta de Drive");
-      return { folders: data.folders || [], files: data.files || [] };
+      const files: DriveFile[] = data.files || [];
+      return { folders: data.folders || [], files: files.filter((f) => !esOculto(f.name)) };
     } catch (e) {
       ultimoError = e;
       if (intento < 2) await new Promise((r) => setTimeout(r, 500 * Math.pow(3, intento)));
