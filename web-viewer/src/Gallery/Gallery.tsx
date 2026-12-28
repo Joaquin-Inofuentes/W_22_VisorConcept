@@ -487,12 +487,16 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
   // instante sin pegarle a Drive. Solo se pega a Drive en vivo si la
   // carpeta nunca se cacheo, o si es un refresh explicito — y en ese caso
   // el resultado se vuelve a cachear para la proxima.
+  // Turno de la carga vigente: si se navega a otra carpeta antes de que Drive
+  // conteste, la respuesta vieja llega tarde y no debe pintarse encima.
+  const turnoRef = useRef(0);
   const loadFolder = useCallback(
     async (folderId: string, folderName: string, opts: { isRefresh?: boolean } = {}) => {
       const isRefresh = !!opts.isRefresh;
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
+      const turno = ++turnoRef.current;
+      const vieja = () => turno !== turnoRef.current;
+      setRefreshing(isRefresh);
+      if (!isRefresh) {
         setListLoading(true);
         setItems([]);
         setFolders([]);
@@ -522,6 +526,7 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
           });
           void upsertFolderCache(folderId, folderName, listing.folders, listing.files);
         }
+        if (vieja()) return;
 
         // La respuesta de `action=list` de la raiz (cacheada o en vivo, las
         // dos son "la lista ya llego"): solo en la carga inicial, no en cada
@@ -551,6 +556,7 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
         if (idsFaltantes.length > 0) {
           const traidas = await fetchCachedThumbnails(idsFaltantes);
           traidas.forEach((row, id) => thumbnailCacheRef.current.set(id, row));
+          if (vieja()) return;
         }
         const cache = thumbnailCacheRef.current;
         const prevById = new Map(itemsRef.current.map((it) => [it.id, it]));
@@ -651,6 +657,7 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
           await runPool(pending, getBudgets().concurrency, processItem);
         }
       } catch (err: any) {
+        if (vieja()) return;
         setListError(err?.message || "No se pudo cargar la carpeta de Drive");
         if (!isRefresh) setListLoading(false);
         // La galeria con el error ya mostrado tambien es "usable" (la
@@ -658,7 +665,7 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
         // que la carpeta cargue bien.
         avisarArranqueRenderizado(isRefresh);
       } finally {
-        setRefreshing(false);
+        if (!vieja()) setRefreshing(false);
       }
     },
     [processItem, avisarArranqueRenderizado]
