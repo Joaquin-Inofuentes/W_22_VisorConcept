@@ -1094,7 +1094,7 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
       {!buscando && folderStack.length === 1 && recientes.length > 0 && (
         <section className="gallery-recientes">
           <h2>
-            <Clock size={14} /> Ultimos abiertos
+            <Clock size={14} /> Últimos abiertos
           </h2>
           <div className="gallery-recientes-lista">
             {recientes.map((r) => (
