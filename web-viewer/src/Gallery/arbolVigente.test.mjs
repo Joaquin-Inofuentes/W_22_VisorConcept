@@ -18,3 +18,10 @@ test("una carpeta que ya nadie nombra queda fuera", () => {
 test("los ancestros se revalidan de la raiz hacia abajo", () => {
   assert.deepEqual(conAncestros(arbol, ["b", "a"]), ["raiz", "a", "b"]);
 });
+
+test("las copias de conflicto de Syncthing no son dibujos", () => {
+  assert.ok(esOculto("Planta baja.sync-conflict-20261228-101500-ABC1234.concepts"));
+  assert.ok(esOculto("Fotos.sync-conflict-20261228-101500-ABC1234"));
+  assert.ok(!esOculto("Planta baja.concepts"));
+  assert.ok(!esOculto("Notas sobre sync-conflict.concepts"));
+});

@@ -3,9 +3,10 @@
  * para probarla con `node --test`, igual que `cacheFrescura.ts`.
  */
 
-/** Archivos ocultos o del sincronizador (.stignore, .DS_Store...): nunca son dibujos. */
+/** Archivos ocultos o del sincronizador (.stignore, .DS_Store, las copias «x.sync-conflict-AAAAMMDD-HHMMSS-ID.ext»
+ *  de Syncthing): nunca son dibujos. */
 export function esOculto(nombre: string): boolean {
-  return nombre.trim().startsWith(".");
+  return nombre.trim().startsWith(".") || /\.sync-conflict-\d{8}-\d{6}/i.test(nombre);
 }
 
 /**
