@@ -60,16 +60,18 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-let pdfjsPromise: Promise<typeof import("pdfjs-dist")> | null = null;
+// Version `legacy`: la normal exige funciones de navegadores de 2026 (Uint8Array.toHex,
+// Map.getOrInsertComputed); en Chrome 130 o Safari 18 no se dibujaba ningun PDF.
+let pdfjsPromise: Promise<typeof import("pdfjs-dist/legacy/build/pdf.mjs")> | null = null;
 
 /** pdf.js se carga una sola vez por sesion (es pesado) y con el worker local:
  * los navegadores bloquean crear un Worker desde otro origen (ej. un CDN)
  * aunque el CORS este bien, es una restriccion de seguridad aparte. */
 function getPdfjs() {
   if (!pdfjsPromise) {
-    pdfjsPromise = import("pdfjs-dist").then((lib) => {
+    pdfjsPromise = import("pdfjs-dist/legacy/build/pdf.mjs").then((lib) => {
       lib.GlobalWorkerOptions.workerSrc = new URL(
-        "pdfjs-dist/build/pdf.worker.min.mjs",
+        "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
         import.meta.url
       ).toString();
       return lib;

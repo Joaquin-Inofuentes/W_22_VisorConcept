@@ -41,7 +41,7 @@ export default defineConfig({
     // (`vite build` no tiene esta fase de descubrimiento en caliente), pero
     // sin esto CUALQUIER sesion de `npm run dev` que abra un .concepts con
     // PDFs como primer gesto se topa con este bug.
-    include: ["pdfjs-dist"],
+    include: ["pdfjs-dist/legacy/build/pdf.mjs"],
   },
   build: {
     // Objetivo minimo real: sin esto Vite 8 usa "baseline-widely-available"

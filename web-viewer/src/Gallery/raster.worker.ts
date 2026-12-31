@@ -9,10 +9,12 @@
  * Devuelve ImageBitmap transferibles (coste cero al pasarlos al main thread).
  */
 
-import * as pdfjsLib from "pdfjs-dist";
+// Version `legacy`: la normal exige funciones de navegadores de 2026 (Uint8Array.toHex,
+// Map.getOrInsertComputed); en Chrome 130 o Safari 18 no se dibujaba ningun PDF.
+import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
+  "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
   import.meta.url
 ).toString();
 

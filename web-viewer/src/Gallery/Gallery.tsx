@@ -814,11 +814,8 @@ export function Gallery({ hidden, onOpen, onUpload, rutaInicial, onRutaCambio, o
     try {
       await vaciarCache();
       await vaciarRecientes();
-      localStorage.clear();
-      if (typeof caches !== "undefined") {
-        const nombres = await caches.keys();
-        await Promise.all(nombres.map((n) => caches.delete(n)));
-      }
+      // Solo lo de esta app: las demas webs de babelbim.com comparten localStorage y caches (esta no usa caches).
+      for (const k of Object.keys(localStorage)) if (/^concept(s|serializer)[-_]/.test(k)) localStorage.removeItem(k);
     } catch {
       /* si algo no se pudo borrar, igual se recarga */
     }
